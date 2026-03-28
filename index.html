@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiniela Mundial 2026 - Realtime Cloud</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;700&display=swap');
+        
+        :root {
+            --fifa-blue: #004b87;
+            --fifa-gold: #c5a059;
+            --fifa-red: #d0021b;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        .digital-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .flag-icon {
+            width: 32px;
+            height: 20px;
+            object-fit: cover;
+            border-radius: 3px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        /* Loading Overlay */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            transition: opacity 0.5s;
+        }
+
+        .group-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .group-card:hover {
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+<body class="pb-20">
+
+    <!-- Pantalla de Carga -->
+    <div id="loader">
+        <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-yellow-500 border-solid mb-4"></div>
+        <p class="digital-font tracking-widest text-yellow-500 animate-pulse">SINCRONIZANDO CON LA NUBE...</p>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="bg-slate-900 text-white p-6 shadow-2xl sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="text-center md:text-left">
+                <h1 class="text-3xl font-black tracking-tighter digital-font text-yellow-500">WORLD CUP 2026</h1>
+                <div class="flex items-center justify-center md:justify-start gap-2 mt-1">
+                    <span id="user-status" class="w-2 h-2 rounded-full bg-green-500 animate-ping"></span>
+                    <p id="user-display" class="text-blue-400 text-[10px] font-bold uppercase tracking-widest">ID: Conectando...</p>
+                </div>
+            </div>
+            <div class="flex bg-slate-800 p-1 rounded-xl shadow-inner">
+                <button onclick="switchTab('partidos')" id="btn-tab-partidos" class="px-6 py-2 bg-blue-600 rounded-lg font-bold transition-all shadow-lg">Partidos</button>
+                <button onclick="switchTab('participantes')" id="btn-tab-participantes" class="px-6 py-2 rounded-lg font-bold text-slate-400 hover:text-white transition-all">Participantes</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 mt-8">
+        
+        <!-- SECCIÓN: PARTICIPANTES -->
+        <section id="tab-participantes" class="hidden space-y-6 animate-fadeIn">
+            <div class="bg-white rounded-3xl p-8 shadow-xl border border-gray-100">
+                <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+                    <h2 class="text-3xl font-black text-slate-800 flex items-center gap-3">
+                        <i class="fas fa-id-card text-blue-600"></i> GESTIÓN DE QUINIELA
+                    </h2>
+                    <div class="bg-blue-50 px-4 py-2 rounded-2xl border border-blue-100">
+                        <span class="text-blue-600 font-bold" id="counter-participantes">0 Participantes</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8 p-6 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
+                    <input type="text" id="p-nombre" placeholder="Nombre" class="p-4 border-0 rounded-xl shadow-sm outline-none focus:ring-2 ring-blue-500 font-medium">
+                    <input type="text" id="p-apellido" placeholder="Apellido" class="p-4 border-0 rounded-xl shadow-sm outline-none focus:ring-2 ring-blue-500 font-medium">
+                    <select id="p-pago" class="p-4 border-0 rounded-xl shadow-sm outline-none bg-white font-bold text-slate-600">
+                        <option value="no">❌ Pendiente</option>
+                        <option value="si">✅ Pagado</option>
+                    </select>
+                    <button onclick="agregarParticipante()" class="bg-blue-600 text-white font-black py-4 rounded-xl hover:bg-blue-700 transition-all shadow-lg hover:shadow-blue-200 active:scale-95">
+                        <i class="fas fa-user-plus mr-2"></i> REGISTRAR
+                    </button>
+                </div>
+
+                <div class="overflow-hidden rounded-2xl border border-gray-100 shadow-sm">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-800 text-white">
+                            <tr>
+                                <th class="p-5 font-bold uppercase text-xs tracking-widest">Participante</th>
+                                <th class="p-5 font-bold uppercase text-xs tracking-widest text-center">Estado Financiero</th>
+                                <th class="p-5 font-bold uppercase text-xs tracking-widest text-right">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-participantes" class="divide-y divide-gray-100">
+                            <!-- JS renderiza aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: PARTIDOS -->
+        <section id="tab-partidos" class="space-y-8 animate-fadeIn">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 overflow-x-auto">
+                <div class="flex gap-2 min-w-max pb-2" id="filter-container">
+                    <!-- Filtros de Grupos -->
+                </div>
+            </div>
+
+            <div id="quiniela-container" class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Partidos -->
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="mt-20 py-12 bg-slate-900 text-white text-center">
+        <div class="max-w-6xl mx-auto px-4">
+            <h3 class="digital-font text-xl text-yellow-500 mb-4">MUNDIAL 2026 PRO EDITION</h3>
+            <p class="text-slate-400 text-sm max-w-lg mx-auto mb-6">
+                Sistema de gestión en tiempo real. Todos los cambios se sincronizan automáticamente con la base de datos central.
+            </p>
+            <div class="h-px bg-slate-800 w-full mb-6"></div>
+            <p class="text-xs font-bold tracking-widest text-slate-500 uppercase">
+                Creado por: <span class="text-white">Tu Nombre / Organización</span>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, addDoc, deleteDoc, onSnapshot, updateDoc, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        // BASE DE DATOS COMPLETA DE GRUPOS (Mundial 2026 - 48 Equipos)
+        const matches = [
+            // GRUPO A
+            { id: 1, group: 'A', team1: 'México', flag1: 'mx', team2: 'Sudáfrica', flag2: 'za', date: '11 Jun', venue: 'Azteca' },
+            { id: 2, group: 'A', team1: 'Corea Sur', flag1: 'kr', team2: 'Grecia', flag2: 'gr', date: '12 Jun', venue: 'Monterrey' },
+            // GRUPO B
+            { id: 3, group: 'B', team1: 'Canadá', flag1: 'ca', team2: 'Nigeria', flag2: 'ng', date: '12 Jun', venue: 'Toronto' },
+            { id: 4, group: 'B', team1: 'Suiza', flag1: 'ch', team2: 'Irak', flag2: 'iq', date: '13 Jun', venue: 'Vancouver' },
+            // GRUPO C
+            { id: 5, group: 'C', team1: 'EE.UU.', flag1: 'us', team2: 'Colombia', flag2: 'co', date: '13 Jun', venue: 'Los Ángeles' },
+            { id: 6, group: 'C', team1: 'Polonia', flag1: 'pl', team2: 'Australia', flag2: 'au', date: '14 Jun', venue: 'Seattle' },
+            // GRUPO D
+            { id: 7, group: 'D', team1: 'Brasil', flag1: 'br', team2: 'Noruega', flag2: 'no', date: '14 Jun', venue: 'Houston' },
+            { id: 8, group: 'D', team1: 'Egipto', flag1: 'eg', team2: 'Irlanda', flag2: 'ie', date: '15 Jun', venue: 'Dallas' },
+            // GRUPO E
+            { id: 9, group: 'E', team1: 'España', flag1: 'es', team2: 'Japón', flag2: 'jp', date: '15 Jun', venue: 'Atlanta' },
+            { id: 10, group: 'E', team1: 'Costa Rica', flag1: 'cr', team2: 'Islandia', flag2: 'is', date: '16 Jun', venue: 'Orlando' },
+            // GRUPO F
+            { id: 11, group: 'F', team1: 'Argentina', flag1: 'ar', team2: 'Marruecos', flag2: 'ma', date: '16 Jun', venue: 'Miami' },
+            { id: 12, group: 'F', team1: 'Suecia', flag1: 'se', team2: 'Perú', flag2: 'pe', date: '17 Jun', venue: 'New Jersey' },
+            // GRUPO G
+            { id: 13, group: 'G', team1: 'Francia', flag1: 'fr', team2: 'Ecuador', flag2: 'ec', date: '17 Jun', venue: 'Kansas City' },
+            { id: 14, group: 'G', team1: 'Túnez', flag1: 'tn', team2: 'China', flag2: 'cn', date: '18 Jun', venue: 'Philadelphia' },
+            // GRUPO H
+            { id: 15, group: 'H', team1: 'Portugal', flag1: 'pt', team2: 'Ghana', flag2: 'gh', date: '18 Jun', venue: 'Boston' },
+            { id: 16, group: 'H', team1: 'Serbia', flag1: 'rs', team2: 'Jamaica', flag2: 'jm', date: '19 Jun', venue: 'New York' },
+            // GRUPO I
+            { id: 17, group: 'I', team1: 'Alemania', flag1: 'de', team2: 'Chile', flag2: 'cl', date: '19 Jun', venue: 'San Francisco' },
+            { id: 18, group: 'I', team1: 'Argelia', flag1: 'dz', team2: 'Panamá', flag2: 'pa', date: '20 Jun', venue: 'Monterrey' },
+            // GRUPO J
+            { id: 19, group: 'J', team1: 'Bélgica', flag1: 'be', team2: 'Senegal', flag2: 'sn', date: '20 Jun', venue: 'Houston' },
+            { id: 20, group: 'J', team1: 'Países Bajos', flag1: 'nl', team2: 'Arabia Saudí', flag2: 'sa', date: '21 Jun', venue: 'Atlanta' },
+            // GRUPO K
+            { id: 21, group: 'K', team1: 'Uruguay', flag1: 'uy', team2: 'Camerún', flag2: 'cm', date: '21 Jun', venue: 'Guadalajara' },
+            { id: 22, group: 'K', team1: 'Dinamarca', flag1: 'dk', team2: 'Honduras', flag2: 'hn', date: '22 Jun', venue: 'CDMX' },
+            // GRUPO L
+            { id: 23, group: 'L', team1: 'Inglaterra', flag1: 'gb-eng', team2: 'Croacia', flag2: 'hr', date: '22 Jun', venue: 'Vancouver' },
+            { id: 24, group: 'L', team1: 'Italia', flag1: 'it', team2: 'Canadá', flag2: 'ca', date: '23 Jun', venue: 'Toronto' }
+        ];
+
+        let currentUser = null;
+        let currentGroupFilter = 'A';
+
+        async function initAuth() {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+                await signInAnonymously(auth);
+            }
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if (user) {
+                document.getElementById('user-display').innerText = `ID SESIÓN: ${user.uid.substring(0, 10)}`;
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => document.getElementById('loader').style.display = 'none', 500);
+                setupRealtimeListeners();
+            }
+        });
+
+        initAuth();
+
+        function setupRealtimeListeners() {
+            if (!currentUser) return;
+
+            // Participantes
+            const pRef = collection(db, 'artifacts', appId, 'public', 'data', 'participantes');
+            onSnapshot(pRef, (snap) => {
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                renderParticipantes(list);
+                document.getElementById('counter-participantes').innerText = `${list.length} Participantes`;
+            }, (err) => console.error("Error Firestore:", err));
+
+            // Mis Predicciones
+            const predRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'predicciones');
+            onSnapshot(predRef, (snap) => {
+                const preds = {};
+                snap.forEach(d => preds[d.data().matchId] = d.data().choice);
+                renderMatches(currentGroupFilter, preds);
+            }, (err) => console.error("Error Predicciones:", err));
+        }
+
+        // UI RENDERERS
+        window.switchTab = (tab) => {
+            const isPartidos = tab === 'partidos';
+            document.getElementById('tab-partidos').classList.toggle('hidden', !isPartidos);
+            document.getElementById('tab-participantes').classList.toggle('hidden', isPartidos);
+            
+            // Estilo botones
+            const btnP = document.getElementById('btn-tab-partidos');
+            const btnU = document.getElementById('btn-tab-participantes');
+            
+            if(isPartidos) {
+                btnP.className = "px-6 py-2 bg-blue-600 text-white rounded-lg font-bold shadow-lg transition-all";
+                btnU.className = "px-6 py-2 rounded-lg font-bold text-slate-400 hover:text-white transition-all";
+            } else {
+                btnU.className = "px-6 py-2 bg-blue-600 text-white rounded-lg font-bold shadow-lg transition-all";
+                btnP.className = "px-6 py-2 rounded-lg font-bold text-slate-400 hover:text-white transition-all";
+            }
+        };
+
+        function renderParticipantes(lista) {
+            const tbody = document.getElementById('tabla-participantes');
+            tbody.innerHTML = '';
+            lista.forEach(p => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="p-5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
+                                    ${p.nombre[0]}${p.apellido[0]}
+                                </div>
+                                <span class="font-bold text-slate-800">${p.nombre} ${p.apellido}</span>
+                            </div>
+                        </td>
+                        <td class="p-5 text-center">
+                            <button onclick="togglePago('${p.id}', '${p.pago}')" class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-tighter border-2 transition-all ${p.pago === 'si' ? 'bg-green-50 border-green-200 text-green-600' : 'bg-red-50 border-red-200 text-red-600'}">
+                                ${p.pago === 'si' ? '✅ Pagado' : '❌ Pendiente'}
+                            </button>
+                        </td>
+                        <td class="p-5 text-right">
+                            <button onclick="borrarParticipante('${p.id}')" class="w-10 h-10 rounded-lg hover:bg-red-50 text-slate-300 hover:text-red-500 transition-all">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        window.renderMatches = (filter, preds = {}) => {
+            currentGroupFilter = filter;
+            const container = document.getElementById('quiniela-container');
+            container.innerHTML = '';
+            
+            // Botones de Grupos
+            const fContainer = document.getElementById('filter-container');
+            fContainer.innerHTML = '';
+            'ABCDEFGHIJKL'.split('').forEach(l => {
+                const isActive = l === filter;
+                const b = document.createElement('button');
+                b.className = `px-6 py-2 rounded-xl font-black text-sm transition-all ${isActive ? 'bg-slate-900 text-yellow-500 shadow-lg scale-105' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`;
+                b.innerText = `GRUPO ${l}`;
+                b.onclick = () => renderMatches(l, preds);
+                fContainer.appendChild(b);
+            });
+
+            const currentMatches = matches.filter(m => m.group === filter);
+            currentMatches.forEach(match => {
+                const choice = preds[match.id];
+                const card = document.createElement('div');
+                card.className = "group-card bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden";
+                card.innerHTML = `
+                    <div class="bg-slate-50 px-6 py-3 border-b flex justify-between items-center">
+                        <span class="digital-font text-[10px] text-slate-400">Sede: ${match.venue}</span>
+                        <span class="font-black text-blue-600 text-xs">${match.date}</span>
+                    </div>
+                    <div class="p-8 flex items-center justify-between gap-4">
+                        <div class="flex-1 flex flex-col items-center gap-3">
+                            <img src="https://flagcdn.com/w80/${match.flag1}.png" class="flag-icon" alt="flag">
+                            <span class="font-bold text-slate-800 text-center text-sm">${match.team1}</span>
+                        </div>
+                        
+                        <div class="flex flex-col gap-2 p-1.5 bg-slate-100 rounded-2xl">
+                            ${['L', 'E', 'V'].map(opt => `
+                                <button onclick="savePrediction(${match.id}, '${opt}')" 
+                                        class="w-12 h-12 rounded-xl font-black transition-all ${choice === opt ? 'bg-yellow-500 text-white shadow-lg ring-4 ring-yellow-100' : 'bg-white text-slate-300 hover:text-slate-500 shadow-sm'}">
+                                    ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <div class="flex-1 flex flex-col items-center gap-3">
+                            <img src="https://flagcdn.com/w80/${match.flag2}.png" class="flag-icon" alt="flag">
+                            <span class="font-bold text-slate-800 text-center text-sm">${match.team2}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        };
+
+        // ACCIONES FIRESTORE
+        window.agregarParticipante = async () => {
+            const n = document.getElementById('p-nombre').value.trim();
+            const a = document.getElementById('p-apellido').value.trim();
+            const p = document.getElementById('p-pago').value;
+            if (n && a && currentUser) {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'participantes'), {
+                    nombre: n, apellido: a, pago: p, uid: currentUser.uid, ts: Date.now()
+                });
+                document.getElementById('p-nombre').value = '';
+                document.getElementById('p-apellido').value = '';
+            }
+        };
+
+        window.togglePago = async (id, status) => {
+            if (!currentUser) return;
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'participantes', id), {
+                pago: status === 'si' ? 'no' : 'si'
+            });
+        };
+
+        window.borrarParticipante = async (id) => {
+            if (!currentUser) return;
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'participantes', id));
+        };
+
+        window.savePrediction = async (mid, choice) => {
+            if (!currentUser) return;
+            await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'predicciones', `m_${mid}`), {
+                matchId: mid, choice: choice, ts: Date.now()
+            });
+        };
+    </script>
+</body>
+</html>
